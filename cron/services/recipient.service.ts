@@ -114,6 +114,65 @@ export const updateRecipientReminder = async (reminder: any, id: string) => {
   }
 };
 
+type RecipientRow = {
+  id: number;
+  emailSent: boolean | null;
+  surveyType: string | null;
+  surveyDate: Date | null;
+  language: string | null;
+  surveyCompleted: boolean | null;
+};
+
+export const findSurveyGateRecipient = async ({
+  surveyType,
+  contactId,
+}: {
+  surveyType: string;
+  contactId: string;
+}) => {
+  const recipients: { rows: RecipientRow[] } = await db.query(
+    `SELECT * FROM api.recipients WHERE "contactId" = $1 ORDER BY id`,
+    [contactId]
+  );
+  if (recipients.rows.length === 0) {
+    return undefined;
+  }
+
+  const recipient = recipients.rows[0];
+
+  if (
+    recipient.surveyType !== surveyType ||
+    recipient.emailSent !== true ||
+    !(recipient.surveyDate instanceof Date) ||
+    Number.isNaN(recipient.surveyDate.getTime())
+  ) {
+    return undefined;
+  }
+
+  const surveys: { rows: { surveyLink: string | null }[] } = await db.query(
+    `SELECT "surveyLink" FROM api.surveys WHERE "surveyId" = $1`,
+    [surveyType]
+  );
+  const surveyLink = surveys.rows[0]?.surveyLink;
+  if (surveyLink == null) {
+    return undefined;
+  }
+
+  return {
+    surveyCompleted: recipient.surveyCompleted ?? false,
+    language: recipient.language,
+    daysSinceSurvey: calendarDaysSince(recipient.surveyDate),
+    surveyLink,
+  };
+};
+
+function calendarDaysSince(surveyDate: Date): number {
+  const sent = Date.UTC(surveyDate.getFullYear(), surveyDate.getMonth(), surveyDate.getDate());
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today - sent) / 86_400_000);
+}
+
 export const getReminderRecipients = async (
   interval: number,
   surveyType: string,

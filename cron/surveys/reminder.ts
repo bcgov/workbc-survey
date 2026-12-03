@@ -7,6 +7,7 @@ import {
 import { getSurveyData } from "../services/survey.service";
 import { getToken } from "../services/common.service";
 import { getEnv } from "../config/config";
+import { buildSurveyGateLink } from "../api/surveyGate";
 import { type ReminderInterval } from "./catalog";
 
 type SendReminderParams = {
@@ -81,7 +82,10 @@ export const sendReminder = async ({
               tag: `workbc_survey_${surveyType}_${reminder}`,
               context: {
                 firstName: recipient.firstName,
-                surveyLink: survey.surveyLink,
+                surveyLink: buildSurveyGateLink({
+                  surveyType: recipient.surveyType,
+                  contactId: recipient.contactId,
+                }),
                 surveyType: recipient.surveyType,
                 contactId: recipient.contactId,
                 endDate:

@@ -4,6 +4,7 @@ import { getRecipients, updateRecipient } from '../services/recipient.service'
 import { getSurveyData } from '../services/survey.service';
 import { getToken } from '../services/common.service'
 import { getEnv } from '../config/config'
+import { buildSurveyGateLink } from '../api/surveyGate'
 
 const config = getEnv()
 const env = config.environment
@@ -44,7 +45,10 @@ export const sendSurvey = async () => {
           tag: `workbc_survey_${recipient.surveyType}`,
           context: {
             firstName: recipient.firstName,
-            surveyLink: survey.surveyLink,
+            surveyLink: buildSurveyGateLink({
+              surveyType: recipient.surveyType,
+              contactId: recipient.contactId,
+            }),
             surveyType: recipient.surveyType,
             contactId: recipient.contactId,
             endDate: recipient.language.toUpperCase() === "FR" ? moment().locale('fr').add(30, 'days').format('LL') : moment().add(30, 'days').format('LL'),
