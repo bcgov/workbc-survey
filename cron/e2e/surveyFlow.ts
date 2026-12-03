@@ -391,15 +391,11 @@ async function assertInvite(row: RecipientRow): Promise<string> {
   if (row.emailId === null || row.emailId.length === 0) {
     throw new Error("emailId is empty");
   }
-  // The cron writes new Date() into a date column, so Postgres picks the day
-  // in its session time zone. Compare against the same clock.
-  const result = await db.query(
-    `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS today`,
-  );
-  const today = result.rows[0]?.today;
+  
+  const today = localDate(new Date());
   if (row.surveyDate !== today) {
     throw new Error(
-      `surveyDate ${row.surveyDate ?? "null"} is not the database date ${String(today)}`,
+      `surveyDate ${row.surveyDate ?? "null"} is not the local date ${today}`,
     );
   }
   return row.emailId;
@@ -472,6 +468,13 @@ function nullableStringColumn(value: unknown, label: string): string | null {
     throw new Error(`${label} is not a string`);
   }
   return value;
+}
+
+function localDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function dateText(value: unknown): string | null {
