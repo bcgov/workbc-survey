@@ -26,6 +26,7 @@ export function getEnv() {
     EXIT_FORM_ID: process.env.EXIT_FORM_ID,
     FORESTRY_MIN_DATE: process.env.FORESTRY_MIN_DATE,
     FORESTRY_FORM_ID: process.env.FORESTRY_FORM_ID,
+    SURVEY_GATE_BASE_URL: process.env.SURVEY_GATE_BASE_URL,
   }
 
   if (!envs.AUTH_KEYCLOAK_SERVER_URL) {
@@ -106,6 +107,9 @@ export function getEnv() {
   if (!envs.FORESTRY_FORM_ID) {
     throw new Error('Failed to get environment variable FORESTRY_FORM_ID')
   }
+  if (!envs.SURVEY_GATE_BASE_URL) {
+    throw new Error('Failed to get environment variable SURVEY_GATE_BASE_URL')
+  }
 
   return {
     authKeycloakServerUrl: envs.AUTH_KEYCLOAK_SERVER_URL,
@@ -133,6 +137,7 @@ export function getEnv() {
     exitFormId: envs.EXIT_FORM_ID,
     forestryMinDate: envs.FORESTRY_MIN_DATE,
     forestryFormId: envs.FORESTRY_FORM_ID,
+    surveyGateBaseUrl: envs.SURVEY_GATE_BASE_URL,
   }
 }
 
