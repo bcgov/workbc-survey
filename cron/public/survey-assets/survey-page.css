@@ -1,16 +1,41 @@
 body {
-  max-width: 40rem;
-  margin: 1.5rem auto;
-  padding: 0 1rem;
+  margin: 0;
+  background-color: #fff;
+  color: rgba(0, 0, 0, 0.87);
   font-family: "BC Sans", Calibri, Arial, sans-serif;
   line-height: 1.5;
 }
 
-header div {
+.gov-header {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #ccc;
+  height: 66px;
+  padding: 0 16px;
+  background-color: #003366;
+  border-bottom: 2px solid #fcba19;
+}
+
+.gov-header a {
+  display: block;
+  line-height: 0;
+}
+
+.gov-header img {
+  display: block;
+  width: 10rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+
+main {
+  max-width: 40rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+@media (min-width: 960px) {
+  .gov-header {
+    padding: 0 64px;
+  }
 }
