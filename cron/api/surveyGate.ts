@@ -1,6 +1,9 @@
 import { Router, type RequestHandler, type Response } from "express";
 import { getEnv } from "../config/config";
-import { findSurveyGateRecipient } from "../services/recipient.service";
+import {
+  findSurveyGateRecipient,
+  insertSurveyGateClick,
+} from "../services/recipient.service";
 import {
   COMPLETED_PAGE_EN,
   COMPLETED_PAGE_FR,
@@ -50,6 +53,13 @@ const surveyGateHandler: RequestHandler = async (req, res) => {
     }
 
     const target = redirectTarget(recipient.surveyLink, req.originalUrl);
+    void insertSurveyGateClick({
+      recipientId: recipient.id,
+      contactId,
+      surveyType,
+    }).catch((error) => {
+      console.error(`Survey gate click log failed: ${String(error)}`);
+    });
     res.status(302).set("Location", target).end();
   } catch (error) {
     console.error(`Survey gate request failed: ${String(error)}`);
