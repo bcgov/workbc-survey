@@ -53,13 +53,15 @@ const surveyGateHandler: RequestHandler = async (req, res) => {
     }
 
     const target = redirectTarget(recipient.surveyLink, req.originalUrl);
-    void insertSurveyGateClick({
-      recipientId: recipient.id,
-      contactId,
-      surveyType,
-    }).catch((error) => {
-      console.error(`Survey gate click log failed: ${String(error)}`);
-    });
+    if (req.method === "GET") {
+      void insertSurveyGateClick({
+        recipientId: recipient.id,
+        contactId,
+        surveyType,
+      }).catch((error) => {
+        console.error(`Survey gate click log failed: ${String(error)}`);
+      });
+    }
     res.status(302).set("Location", target).end();
   } catch (error) {
     console.error(`Survey gate request failed: ${String(error)}`);
