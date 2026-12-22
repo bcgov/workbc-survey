@@ -159,11 +159,28 @@ export const findSurveyGateRecipient = async ({
   }
 
   return {
+    id: recipient.id,
     surveyCompleted: recipient.surveyCompleted ?? false,
     language: recipient.language,
     daysSinceSurvey: calendarDaysSince(recipient.surveyDate),
     surveyLink,
   };
+};
+
+export const insertSurveyGateClick = async ({
+  recipientId,
+  contactId,
+  surveyType,
+}: {
+  recipientId: number;
+  contactId: string;
+  surveyType: string;
+}) => {
+  await db.query(
+    `INSERT INTO api.survey_gate_clicks ("recipientId", "contactId", "surveyType")
+     VALUES ($1, $2, $3)`,
+    [recipientId, contactId, surveyType]
+  );
 };
 
 function calendarDaysSince(surveyDate: Date): number {

@@ -84,6 +84,26 @@ ALTER TABLE ONLY api.surveys
     ADD CONSTRAINT surveys_pkey PRIMARY KEY (id);
 
 
+--
+-- Name: survey_gate_clicks; Type: TABLE; Schema: api; Owner: -
+--
+
+CREATE TABLE api.survey_gate_clicks (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    "recipientId" integer NOT NULL,
+    "contactId" character varying(50) NOT NULL,
+    "surveyType" character varying NOT NULL,
+    "clickedAt" timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE ONLY api.survey_gate_clicks
+    ADD CONSTRAINT survey_gate_clicks_recipient_id_fkey FOREIGN KEY ("recipientId") REFERENCES api.recipients(id);
+
+CREATE INDEX survey_gate_clicks_contact_id_idx ON api.survey_gate_clicks ("contactId");
+
+CREATE INDEX survey_gate_clicks_survey_type_clicked_at_idx ON api.survey_gate_clicks ("surveyType", "clickedAt");
+
+
 -- Completed on 2024-02-16 11:10:30 PST
 
 --
